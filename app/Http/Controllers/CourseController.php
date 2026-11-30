@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCourseRequest;
+use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
-use Illuminate\Http\Request;
 
 class CourseController extends Controller
 {
     public function index()
     {
-        $courses = Course::all();
-
-        return view('courses.index', compact('courses'));
+        return view('courses.index', [
+            'courses' => Course::all(),
+        ]);
     }
 
     public function create()
@@ -19,69 +20,54 @@ class CourseController extends Controller
         return view('courses.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreCourseRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'duration' => ['required', 'integer', 'min:1'],
-            'fee' => ['required', 'numeric', 'min:0'],
-            'difficulty' => ['required', 'in:Easy,Medium,Hard'],
-            'is_active' => ['nullable', 'boolean'],
+        $data = $request->validated();
+
+        $data['is_active'] = $request->boolean('is_active');
+
+        Course::create($data);
+
+        return redirect()
+            ->route('courses.index')
+            ->with('success', 'Course created successfully!');
+    }
+
+    public function show(Course $course)
+    {
+        return view('courses.show', [
+            'course' => $course,
         ]);
-
-        $validated['is_active'] = $request->has('is_active');
-
-        Course::create($validated);
-
-        return redirect('/courses')
-            ->with('success', 'Course added successfully.');
     }
 
-    public function show($id)
+    public function edit(Course $course)
     {
-        $course = Course::findOrFail($id);
-
-        return view('courses.show', compact('course'));
+        return view('courses.edit', [
+            'course' => $course,
+        ]);
     }
 
-    public function edit($id)
-    {
-        $course = Course::findOrFail($id);
+    public function update(
+        UpdateCourseRequest $request,
+        Course $course
+    ) {
+        $data = $request->validated();
 
-        return view('courses.edit', compact('course'));
+        $data['is_active'] = $request->boolean('is_active');
+
+        $course->update($data);
+
+        return redirect()
+            ->route('courses.show', $course)
+            ->with('success', 'Course updated successfully!');
     }
 
-    public function update(Request $request, $id)
+    public function destroy(Course $course)
     {
-        $course = Course::findOrFail($id);
-
-        $validated = $request->validate([
-    'code' => ['required', 'string', 'max:50'],
-    'name' => ['required', 'string', 'max:255'],
-    'description' => ['nullable', 'string'],
-    'duration' => ['required', 'integer', 'min:1'],
-    'fee' => ['required', 'numeric', 'min:0'],
-    'difficulty' => ['required', 'in:Easy,Medium,Hard'],
-    'is_active' => ['nullable', 'boolean'],
-]);
-        
-
-        $validated['is_active'] = $request->has('is_active');
-
-        $course->update($validated);
-
-        return redirect('/courses')
-            ->with('success', 'Course updated successfully.');
-    }
-
-    public function destroy($id)
-    {
-        $course = Course::findOrFail($id);
-
         $course->delete();
 
-        return redirect('/courses')
-            ->with('success', 'Course deleted successfully.');
+        return redirect()
+            ->route('courses.index')
+            ->with('success', 'Course deleted successfully!');
     }
 }

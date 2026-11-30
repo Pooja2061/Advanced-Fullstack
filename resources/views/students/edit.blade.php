@@ -1,37 +1,96 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Student</title>
-</head>
-<body>
+@extends('layouts.app')
 
-    <h1>Edit Student</h1>
+@section('title', 'Edit Course')
 
-    <form action="/students/{{ $student->id }}" method="POST">
-        @csrf
-        @method('PUT')
+@section('content')
 
-        <label>Name:</label>
-        <input type="text" name="name" value="{{ $student->name }}">
+<h1>Edit Course</h1>
 
-        <br><br>
+@include('partials.errors')
 
-        <label>Email:</label>
-        <input type="email" name="email" value="{{ $student->email }}">
+<form
+    action="{{ route('courses.update', $course) }}"
+    method="POST"
+>
 
-        <br><br>
+    @csrf
+    @method('PUT')
 
-        <label>Phone:</label>
-        <input type="text" name="phone" value="{{ $student->phone }}">
+    <label>Course Name:</label>
+    <input
+        type="text"
+        name="name"
+        value="{{ old('name', $course->name) }}"
+    >
 
-        <br><br>
+    <br><br>
 
-        <button type="submit">Update Student</button>
-    </form>
+    <label>Description:</label>
+    <textarea name="description">{{ old('description', $course->description) }}</textarea>
 
-    <br>
+    <br><br>
 
-    <a href="/students">Back to Students</a>
+    <label>Duration:</label>
+    <input
+        type="number"
+        name="duration"
+        value="{{ old('duration', $course->duration) }}"
+    >
 
-</body>
-</html>
+    <br><br>
+
+    <label>Fee:</label>
+    <input
+        type="number"
+        step="0.01"
+        name="fee"
+        value="{{ old('fee', $course->fee) }}"
+    >
+
+    <br><br>
+
+    <label>Difficulty:</label>
+
+    <select name="difficulty">
+
+        @foreach(['Easy', 'Medium', 'Hard'] as $level)
+
+            <option
+                value="{{ $level }}"
+                {{ old('difficulty', $course->difficulty) === $level ? 'selected' : '' }}
+            >
+                {{ $level }}
+            </option>
+
+        @endforeach
+
+    </select>
+
+    <br><br>
+
+    <label>
+        <input type="hidden" name="is_active" value="0">
+
+        <input
+            type="checkbox"
+            name="is_active"
+            value="1"
+            {{ old('is_active', $course->is_active) ? 'checked' : '' }}
+        >
+
+        Active
+    </label>
+
+    <br><br>
+
+    <button type="submit">Update Course</button>
+
+</form>
+
+<br>
+
+<a href="{{ route('courses.index') }}">
+    Back to Courses
+</a>
+
+@endsection

@@ -1,17 +1,49 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Student Details</title>
-</head>
-<body>
+@extends('layouts.app')
 
-    <h1>Student Details</h1>
+@section('title', 'Course Details')
 
-    <p><strong>Name:</strong> {{ $student->name }}</p>
-    <p><strong>Email:</strong> {{ $student->email }}</p>
-    <p><strong>Phone:</strong> {{ $student->phone }}</p>
+@section('content')
 
-    <a href="/students">Back to Students</a>
+<h1>Course Details</h1>
 
-</body>
-</html>
+<p>
+    <strong>Name:</strong>
+    {{ $course->name }}
+</p>
+
+<p>
+    <strong>Description:</strong>
+    {{ $course->description }}
+</p>
+
+<p>
+    <strong>Duration:</strong>
+    {{ $course->duration }}
+</p>
+
+<p>
+    <strong>Fee:</strong>
+    {{ number_format($course->fee, 2) }}
+</p>
+
+<p>
+    <strong>Difficulty:</strong>
+    {{ $course->difficulty }}
+</p>
+
+<p>
+    <strong>Active:</strong>
+    {{ $course->is_active ? 'Yes' : 'No' }}
+</p>
+
+<a href="{{ route('courses.edit', $course) }}">
+    Edit Course
+</a>
+
+<br><br>
+
+<a href="{{ route('courses.index') }}">
+    Back to Courses
+</a>
+
+@endsection

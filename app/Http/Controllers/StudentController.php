@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreStudentRequest;
+use App\Http\Requests\UpdateStudentRequest;
 use App\Models\Student;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
     public function index()
     {
-        $students = Student::all();
-
-        return view('students.index', compact('students'));
+        return view('students.index', [
+            'students' => Student::all(),
+        ]);
     }
 
     public function create()
@@ -20,62 +20,46 @@ class StudentController extends Controller
         return view('students.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreStudentRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:students,email'],
-            'phone' => ['required', 'string', 'max:20'],
+        $student = Student::create($request->validated());
+
+        return redirect()
+            ->route('students.index')
+            ->with('success', "Student {$student->name} created successfully!");
+    }
+
+    public function show(Student $student)
+    {
+        return view('students.show', [
+            'student' => $student,
         ]);
-
-        Student::create($validated);
-
-        return redirect('/students')
-            ->with('success', 'Student added successfully.');
     }
 
-    public function show($id)
+    public function edit(Student $student)
     {
-        $student = Student::findOrFail($id);
-
-        return view('students.show', compact('student'));
-    }
-
-    public function edit($id)
-    {
-        $student = Student::findOrFail($id);
-
-        return view('students.edit', compact('student'));
-    }
-
-    public function update(Request $request, $id)
-    {
-        $student = Student::findOrFail($id);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('students', 'email')->ignore($student->id),
-            ],
-            'phone' => ['required', 'string', 'max:20'],
+        return view('students.edit', [
+            'student' => $student,
         ]);
-
-        $student->update($validated);
-
-        return redirect('/students')
-            ->with('success', 'Student updated successfully.');
     }
 
-    public function destroy($id)
-    {
-        $student = Student::findOrFail($id);
+    public function update(
+        UpdateStudentRequest $request,
+        Student $student
+    ) {
+        $student->update($request->validated());
 
+        return redirect()
+            ->route('students.show', $student)
+            ->with('success', 'Student updated successfully!');
+    }
+
+    public function destroy(Student $student)
+    {
         $student->delete();
 
-        return redirect('/students')
-            ->with('success', 'Student deleted successfully.');
+        return redirect()
+            ->route('students.index')
+            ->with('success', 'Student deleted successfully!');
     }
 }

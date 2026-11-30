@@ -1,33 +1,62 @@
-<h1>All Courses</h1>
+@extends('layouts.app')
 
-<a href="/courses/create">Add Course</a>
+@section('title', 'Students')
 
-<hr>
+@section('content')
 
-@foreach($courses as $course)
+<h1>Students</h1>
 
-    <h3>{{ $course->name }}</h3>
+<a href="{{ route('students.create') }}">Create Student</a>
 
-    <p>{{ $course->description }}</p>
+<br><br>
 
-    <p>Duration: {{ $course->duration }}</p>
+@if($students->count())
 
-    <p>Fee: {{ $course->fee }}</p>
+    @foreach($students as $student)
 
-    <p>Difficulty: {{ $course->difficulty }}</p>
+        <p>
+            <strong>Name:</strong> {{ $student->name }}
+        </p>
 
-    <p>Status: {{ $course->is_active ? 'Active' : 'Inactive' }}</p>
+        <p>
+            <strong>Email:</strong> {{ $student->email }}
+        </p>
 
-    <a href="/courses/{{ $course->id }}">View</a>
-    |
-    <a href="/courses/{{ $course->id }}/edit">Edit</a>
+        <p>
+            <strong>Phone:</strong> {{ $student->phone }}
+        </p>
 
-    <form action="/courses/{{ $course->id }}" method="POST" style="display:inline;">
-        @csrf
-        @method('DELETE')
-        <button type="submit">Delete</button>
-    </form>
+        <a href="{{ route('students.show', $student) }}">
+            View
+        </a>
 
-    <hr>
+        |
 
-@endforeach
+        <a href="{{ route('students.edit', $student) }}">
+            Edit
+        </a>
+
+        |
+
+        <form
+            action="{{ route('students.destroy', $student) }}"
+            method="POST"
+            style="display:inline;"
+        >
+            @csrf
+            @method('DELETE')
+
+            <button type="submit">Delete</button>
+        </form>
+
+        <hr>
+
+    @endforeach
+
+@else
+
+    <p>No students found.</p>
+
+@endif
+
+@endsection
