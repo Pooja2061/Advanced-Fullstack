@@ -1,5 +1,14 @@
 <h1>Courses List</h1>
 
+@auth
+    <p>Welcome, {{ Auth::user()->name }}</p>
+
+    <form action="/logout" method="POST">
+        @csrf
+        <button type="submit">Logout</button>
+    </form>
+@endauth
+
 <a href="/courses/create">Add Course</a>
 
 <hr>
@@ -27,7 +36,6 @@
     <form action="/courses/{{ $course->id }}" method="POST" style="display:inline;">
         @csrf
         @method('DELETE')
-
         <button type="submit">Delete</button>
     </form>
 

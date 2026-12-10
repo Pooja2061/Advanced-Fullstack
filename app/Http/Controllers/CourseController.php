@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
@@ -26,7 +27,7 @@ class CourseController extends Controller
 
         $data['is_active'] = $request->boolean('is_active');
 
-        Course::create($data);
+        auth()->user()->courses()->create($data);
 
         return redirect()
             ->route('courses.index')
@@ -42,6 +43,8 @@ class CourseController extends Controller
 
     public function edit(Course $course)
     {
+        Gate::authorize('update-course', $course);
+
         return view('courses.edit', [
             'course' => $course,
         ]);
@@ -51,6 +54,8 @@ class CourseController extends Controller
         UpdateCourseRequest $request,
         Course $course
     ) {
+        Gate::authorize('update-course', $course);
+
         $data = $request->validated();
 
         $data['is_active'] = $request->boolean('is_active');
@@ -64,6 +69,8 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        Gate::authorize('delete-course', $course);
+
         $course->delete();
 
         return redirect()

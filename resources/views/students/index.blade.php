@@ -1,62 +1,53 @@
-@extends('layouts.app')
+@if(Auth::check())
+    <p>Welcome, {{ Auth::user()->name }}</p>
 
-@section('title', 'Students')
-
-@section('content')
-
-<h1>Students</h1>
-
-<a href="{{ route('students.create') }}">Create Student</a>
-
-<br><br>
-
-@if($students->count())
-
-    @foreach($students as $student)
-
-        <p>
-            <strong>Name:</strong> {{ $student->name }}
-        </p>
-
-        <p>
-            <strong>Email:</strong> {{ $student->email }}
-        </p>
-
-        <p>
-            <strong>Phone:</strong> {{ $student->phone }}
-        </p>
-
-        <a href="{{ route('students.show', $student) }}">
-            View
-        </a>
-
-        |
-
-        <a href="{{ route('students.edit', $student) }}">
-            Edit
-        </a>
-
-        |
-
-        <form
-            action="{{ route('students.destroy', $student) }}"
-            method="POST"
-            style="display:inline;"
-        >
-            @csrf
-            @method('DELETE')
-
-            <button type="submit">Delete</button>
-        </form>
-
-        <hr>
-
-    @endforeach
-
-@else
-
-    <p>No students found.</p>
-
+    <form action="/logout" method="POST">
+        @csrf
+        <button type="submit">Logout</button>
+    </form>
 @endif
 
-@endsection
+<h1>Courses List</h1>
+
+<p>Welcome, {{ Auth::user()->name }}</p>
+
+<form action="/logout" method="POST">
+    @csrf
+    <button type="submit">Logout</button>
+</form>
+
+<hr>
+
+<a href="/courses/create">Add Course</a>
+
+<hr>
+
+<h2>All Courses</h2>
+
+@if(session('success'))
+    <p>{{ session('success') }}</p>
+@endif
+
+@foreach($courses as $course)
+
+    <p>
+        <strong>Name:</strong> {{ $course->name }}
+    </p>
+
+    <p>
+        <strong>Description:</strong> {{ $course->description }}
+    </p>
+
+    <a href="/courses/{{ $course->id }}">View</a>
+
+    <a href="/courses/{{ $course->id }}/edit">Edit</a>
+
+    <form action="/courses/{{ $course->id }}" method="POST" style="display:inline;">
+        @csrf
+        @method('DELETE')
+        <button type="submit">Delete</button>
+    </form>
+
+    <hr>
+
+@endforeach
