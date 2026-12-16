@@ -15,6 +15,7 @@ class StoreCourseRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'code' => ['required', 'string', 'max:255', 'unique:courses,code'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'duration' => ['required', 'integer', 'min:1'],
@@ -23,7 +24,7 @@ class StoreCourseRequest extends FormRequest
                 'required',
                 Rule::in(['Easy', 'Medium', 'Hard']),
             ],
-            'is_active' => ['boolean'],
+            'is_active' => ['nullable', 'boolean'],
         ];
     }
 }

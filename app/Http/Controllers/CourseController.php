@@ -5,15 +5,40 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
     public function index()
     {
+        $user = auth()->user();
+
+        $courses = $user->role === 'admin'
+            ? Course::latest()->get()
+            : $user->courses()->latest()->get();
+
         return view('courses.index', [
-            'courses' => Course::all(),
+            'courses' => $courses,
         ]);
+    }
+
+    public function search(Request $request)
+    {
+        $search = $request->input('search', '');
+
+        $user = auth()->user();
+
+        $query = $user->role === 'admin'
+            ? Course::query()
+            : $user->courses();
+
+        $courses = $query
+            ->where('name', 'like', '%' . $search . '%')
+            ->latest()
+            ->get();
+
+        return response()->json($courses);
     }
 
     public function create()

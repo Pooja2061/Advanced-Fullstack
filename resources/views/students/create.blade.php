@@ -1,92 +1,68 @@
 @extends('layouts.app')
 
-@section('title', 'Create Course')
+@section('title', 'Add Student')
 
 @section('content')
 
-<h1>Create Course</h1>
+<h1>Add Student</h1>
 
 @include('partials.errors')
 
-<form action="{{ route('courses.store') }}" method="POST">
-
+<form action="{{ route('students.store') }}" method="POST">
     @csrf
 
-    <label>Course Name:</label>
+    <label>Student Name:</label>
     <input
         type="text"
         name="name"
         value="{{ old('name') }}"
+        required
     >
 
     <br><br>
 
-    <label>Description:</label>
-    <textarea name="description">{{ old('description') }}</textarea>
-
-    <br><br>
-
-    <label>Duration:</label>
+    <label>Email:</label>
     <input
-        type="number"
-        name="duration"
-        value="{{ old('duration') }}"
+        type="email"
+        name="email"
+        value="{{ old('email') }}"
+        required
     >
 
     <br><br>
 
-    <label>Fee:</label>
+    <label>Phone:</label>
     <input
-        type="number"
-        step="0.01"
-        name="fee"
-        value="{{ old('fee') }}"
+        type="text"
+        name="phone"
+        value="{{ old('phone') }}"
+        required
     >
 
     <br><br>
 
-    <label>Difficulty:</label>
-
-    <select name="difficulty">
-
-        @foreach(['Easy', 'Medium', 'Hard'] as $level)
-
-            <option
-                value="{{ $level }}"
-                {{ old('difficulty') === $level ? 'selected' : '' }}
-            >
-                {{ $level }}
-            </option>
-
-        @endforeach
-
-    </select>
+    <label>Address:</label>
+    <textarea name="address">{{ old('address') }}</textarea>
 
     <br><br>
 
-    <label>
-        <input type="hidden" name="is_active" value="0">
-
-        <input
-            type="checkbox"
-            name="is_active"
-            value="1"
-            {{ old('is_active', true) ? 'checked' : '' }}
-        >
-
-        Active
-    </label>
+    <label>Date of Birth:</label>
+    <input
+        type="date"
+        name="date_of_birth"
+        value="{{ old('date_of_birth') }}"
+    >
 
     <br><br>
 
-    <button type="submit">Create Course</button>
+    <button type="submit">Add Student</button>
 
 </form>
 
 <br>
 
-<a href="{{ route('courses.index') }}">
-    Back to Courses
+<a href="{{ route('students.index') }}">
+    Back to Students
 </a>
 
 @endsection
