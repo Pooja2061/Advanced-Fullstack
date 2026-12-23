@@ -21,7 +21,7 @@ Route::middleware('guest')->group(function () {
 // Protected Routes
 Route::middleware('auth')->group(function () {
 
-    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Course Search
     Route::get('/courses/search', [CourseController::class, 'search'])
